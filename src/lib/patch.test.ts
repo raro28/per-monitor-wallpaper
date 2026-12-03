@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wrapAfter } from './patch.js';
+import { hookAfter, wrapAfter } from './patch.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -106,4 +106,83 @@ test('wrapAfter: restore is idempotent', () => {
   restore!();
   restore!();
   assert.equal(Base.prototype.make, original);
+});
+
+/** InjectionManager-style patch: saves the current method, restores it unconditionally. */
+function inject(target: any, name: string): () => void {
+  const saved = target[name];
+  target[name] = function (this: unknown, ...args: unknown[]) {
+    return saved.apply(this, args);
+  };
+  return () => { target[name] = saved; };
+}
+
+test('hookAfter: missing member -> null', () => {
+  assert.equal(hookAfter({}, 'absent', () => {}, noError), null);
+});
+
+test('hookAfter: ensure() is a no-op while the wrapper is the method', () => {
+  const original = Base.prototype.make;
+  let n = 0;
+  const hook = hookAfter(Base.prototype, 'make', () => { n++; }, noError)!;
+  const wrapper = Base.prototype.make;
+  assert.equal(hook.ensure(), false);
+  assert.equal(Base.prototype.make, wrapper);
+  new Base().make(1);
+  assert.equal(n, 1);
+  hook.restore();
+  assert.equal(Base.prototype.make, original);
+});
+
+test('hookAfter: earlier patcher restores its saved method -> ensure() wraps again', () => {
+  const original = Base.prototype.make;
+  let n = 0;
+  const unpatch = inject(Base.prototype, 'make');
+  const hook = hookAfter(Base.prototype, 'make', () => { n++; }, noError)!;
+  unpatch();
+  assert.equal(Base.prototype.make, original);
+  new Base().make(1);
+  assert.equal(n, 0);
+  assert.equal(hook.ensure(), true);
+  assert.equal(new Base().make(2), 4);
+  assert.equal(n, 1);
+  assert.equal(hook.ensure(), false);
+  hook.restore();
+  assert.equal(Base.prototype.make, original);
+  new Base().make(3);
+  assert.equal(n, 1);
+});
+
+test('hookAfter: later patcher restores our wrapper -> ensure() keeps it', () => {
+  const original = Base.prototype.make;
+  let n = 0;
+  const hook = hookAfter(Base.prototype, 'make', () => { n++; }, noError)!;
+  const wrapper = Base.prototype.make;
+  const unpatch = inject(Base.prototype, 'make');
+  assert.equal(hook.ensure(), true);
+  new Base().make(1);
+  assert.equal(n, 2);
+  unpatch();
+  assert.equal(Base.prototype.make, wrapper);
+  assert.equal(hook.ensure(), false);
+  new Base().make(1);
+  assert.equal(n, 3);
+  hook.restore();
+  assert.equal(Base.prototype.make, original);
+});
+
+test('hookAfter: restore under a later patch keeps it; ensure() after restore does nothing', () => {
+  const original = Base.prototype.make;
+  let n = 0;
+  const hook = hookAfter(Base.prototype, 'make', () => { n++; }, noError)!;
+  const unpatch = inject(Base.prototype, 'make');
+  const theirs = Base.prototype.make;
+  hook.restore();
+  assert.equal(Base.prototype.make, theirs);
+  assert.equal(hook.ensure(), false);
+  assert.equal(Base.prototype.make, theirs);
+  new Base().make(1);
+  assert.equal(n, 0);
+  unpatch();
+  Base.prototype.make = original;
 });
