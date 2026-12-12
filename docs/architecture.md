@@ -48,9 +48,14 @@ config-file and color-scheme watchers, repaints the desktop backgrounds behind t
 mirrors them into the lock screen's. With `["user"]` alone the shell disables it on lock (the
 lock screen then shows `picture-uri` on every monitor) and enables it on unlock.
 
-Staying enabled across a lock also means (from the code): the texture cache is not cleared
-on lock, so unlock decodes nothing; `seedLoginBackground` runs on `enable()`/`disable()` only,
-no longer on every lock cycle.
+The texture cache is cleared only in `disable()`, so a lock that keeps the extension enabled
+decodes nothing on unlock. A session-mode rebase is the exception: a `["user"]`-only extension
+enabled before this one is disabled when the session enters `unlock-dialog` mode, and because
+this extension sits above it in the enable stack the shell disables and re-enables this one too.
+That `disable()` clears the texture cache and re-seeds gsettings, and the following `enable()`
+decodes again. (Verified headless by pushing the `unlock-dialog` session mode with a user-only
+extension below this one: this extension's internal objects were new instances afterwards.)
+`seedLoginBackground` runs on `enable()`/`disable()` only.
 
 The shell builds the lock screen in `ScreenShield.activate()` before it pushes the
 `unlock-dialog` session mode, so an `enable()` during that mode change (an extension rebase)
