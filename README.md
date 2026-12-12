@@ -19,8 +19,6 @@ animations, and on the lock screen (blurred, as GNOME draws it).
 | **[user-theme-sync](https://github.com/raro28/user-theme-sync)** preferences | embed Mural's editor and write the same `light`/`dark` config | optional (writer) |
 | any other tool, or a hand edit | writes the config | optional (writer) |
 
-The extension reads the `light`/`dark` shape from 3.0.0; older versions read only the flat shape.
-
 ## Install
 
 ```bash
@@ -57,20 +55,13 @@ that, changes are live.
 - `light` is painted under the light style, `dark` under the dark style
   (`org.gnome.desktop.interface color-scheme` = `prefer-dark`). Switching style repaints
   every monitor.
-- Each block has the same keys: `default` (a path, or `{ "file", "mode" }`) and `monitors`.
 - Keys under `monitors` are mutter connector names (e.g. `DP-1`, `HDMI-1`, `eDP-1`).
 - `mode` controls scaling: `zoom` (cover/crop, default), `fill` (stretch), `fit` (letterbox), `center` (native resolution, centered).
-- Each monitor takes the first that is set: the active block's `monitors` entry, the
-  active block's `default`, the other block's `monitors` entry, the other block's
-  `default`. When none is set, that monitor's current background is left unchanged:
-  GNOME's own wallpaper on first paint, the previously painted image after a live change.
-- A config without `light`/`dark` keys (`{ "default": …, "monitors": … }`) is still read,
-  and applies to both styles. Once a `light` or `dark` key exists, top-level `default` and
-  `monitors` are ignored: when adding a `dark` block to such a file, move the existing keys
-  under `light`.
+
+Resolution order, the legacy flat shape and writer compatibility (including Mural < 2.0.0):
+[docs/config-contract.md](docs/config-contract.md).
 
 Use the **Mural** app to pick a wallpaper and fit-mode per monitor on a to-scale
-arrangement. Mural >= 2.0.0 writes the shape above; Mural < 2.0.0 writes the flat shape and, on
-a file with `light`/`dark` blocks, adds a top-level `monitors`, which is ignored.
+arrangement.
 
 Any tool can write this file automatically; you can also edit it by hand.
