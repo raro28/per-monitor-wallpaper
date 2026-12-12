@@ -9,7 +9,10 @@ export type Restore = () => void;
  *
  * The returned `Restore` puts the original back, as an own or inherited property as it was.
  * When something else replaced the wrapper in the meantime, that replacement is kept and the
- * wrapper (still in its chain) becomes a pass-through.
+ * wrapper (still in its chain) becomes a pass-through; it then removes itself the next time it
+ * runs as the top-of-chain method (so a wrapper left on top once the layers above it restore
+ * does not linger). While another patch still sits above it, it cannot be removed (its chain
+ * holds a reference to it) and stays a harmless pass-through until that patch restores.
  */
 export function wrapAfter(
   target: object,
@@ -30,6 +33,12 @@ export function wrapAfter(
       } catch (e) {
         onError(e);
       }
+    } else if (rec[name] === wrapper) {
+      // Restored, but we were buried when Restore ran and are now back on top: eject so we
+      // don't linger as a pass-through. (Buried under another patch, rec[name] !== wrapper, so
+      // we leave the chain alone — it still references us.)
+      if (own) rec[name] = original;
+      else delete rec[name];
     }
     return result;
   };
