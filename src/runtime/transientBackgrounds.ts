@@ -1,7 +1,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as WorkspaceAnimation from 'resource:///org/gnome/shell/ui/workspaceAnimation.js';
 import * as UnlockDialog from 'resource:///org/gnome/shell/ui/unlockDialog.js';
-import { wrapAfter, type Restore } from '../lib/patch.js';
+import { hookAfter, type AfterHook } from '../lib/patch.js';
 
 // Shell-private members not in @girs public types.
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -22,9 +22,11 @@ interface Tracked {
  * Each is given the desktop manager's current background for its monitor when it is built,
  * when it swaps its actor (`changed`, e.g. a color-scheme change), and after every desktop
  * repaint (`refresh`). No config read or decode happens here.
+ * `refresh` also wraps a `_createBackground` again when its wrapper is no longer the method
+ * (e.g. another patcher restored a method it saved before this one wrapped it).
  */
 export class TransientBackgrounds {
-  private restores: Restore[] = [];
+  private hooks: Array<{ what: string; hook: AfterHook }> = [];
   private tracked = new Map<Any, Tracked>();
 
   enable(): void {
@@ -34,29 +36,38 @@ export class TransientBackgrounds {
       (self) => self._bgManagers?.at(-1));
     // The shell builds the lock screen before entering the unlock-dialog session mode, so an
     // enable() during that mode change finds it already built.
-    for (const mgr of (Main as Any).screenShield?._dialog?._bgManagers ?? []) this.track(mgr);
+    this.trackLockScreen();
   }
 
   disable(): void {
-    for (const restore of this.restores) restore();
-    this.restores = [];
+    for (const { hook } of this.hooks) hook.restore();
+    this.hooks = [];
     for (const mgr of [...this.tracked.keys()]) this.untrack(mgr);
   }
 
   /** Re-mirror every tracked manager; called after the desktop backgrounds are repainted. */
   refresh(): void {
+    for (const { what, hook } of this.hooks) {
+      if (!hook.ensure()) continue;
+      log(`per-monitor-wallpaper: ${what}._createBackground was replaced, wrapped it again`);
+      if (what === 'UnlockDialog') this.trackLockScreen();
+    }
     for (const mgr of this.tracked.keys()) this.mirror(mgr);
   }
 
   private hook(proto: Any, what: string, managerOf: (self: Any) => Any): void {
-    const restore = proto
-      ? wrapAfter(proto, '_createBackground', (self) => {
+    const hook = proto
+      ? hookAfter(proto, '_createBackground', (self) => {
           const mgr = managerOf(self);
           if (mgr) this.track(mgr);
         }, (e) => log(`per-monitor-wallpaper: ${what} background: ${e}`))
       : null;
-    if (restore) this.restores.push(restore);
+    if (hook) this.hooks.push({ what, hook });
     else log(`per-monitor-wallpaper: ${what}._createBackground not found, its backgrounds stay GNOME's`);
+  }
+
+  private trackLockScreen(): void {
+    for (const mgr of (Main as Any).screenShield?._dialog?._bgManagers ?? []) this.track(mgr);
   }
 
   private track(mgr: Any): void {

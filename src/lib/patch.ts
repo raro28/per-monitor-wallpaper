@@ -41,3 +41,47 @@ export function wrapAfter(
     else delete rec[name];
   };
 }
+
+/** A `wrapAfter` that can be put back after something removed its wrapper. */
+export interface AfterHook {
+  /** Wrap `target[name]` again when it is none of this hook's wrappers. True when it wrapped. */
+  ensure(): boolean;
+  /** Undo every wrapper, newest first. `ensure()` does nothing afterwards. */
+  restore: Restore;
+}
+
+/**
+ * `wrapAfter(target, name, after, onError)` as an `AfterHook`; null when nothing was patched.
+ *
+ * `ensure()` covers a patcher that saved `target[name]` before this hook wrapped it and then
+ * restores that saved method (e.g. `InjectionManager.restoreMethod`), dropping the wrapper.
+ * A later patch over the wrapper also makes `ensure()` wrap again; `after` then runs once per
+ * wrapper in the chain.
+ */
+export function hookAfter(
+  target: object,
+  name: string,
+  after: (self: unknown, args: unknown[]) => void,
+  onError: (e: unknown) => void,
+): AfterHook | null {
+  const rec = target as Record<string, unknown>;
+  const wrappers: unknown[] = [];
+  const restores: Restore[] = [];
+  let restored = false;
+  const wrap = (): boolean => {
+    const restore = wrapAfter(target, name, after, onError);
+    if (!restore) return false;
+    wrappers.push(rec[name]);
+    restores.push(restore);
+    return true;
+  };
+  if (!wrap()) return null;
+  return {
+    ensure: () => !restored && !wrappers.includes(rec[name]) && wrap(),
+    restore: () => {
+      restored = true;
+      while (restores.length) restores.pop()!();
+      wrappers.length = 0;
+    },
+  };
+}

@@ -74,7 +74,7 @@ its prototype method `_createBackground()` and the `_bgManager` it sets; `ui/unl
 export `UnlockDialog` with its prototype method `_createBackground(monitorIndex)`, which pushes
 onto `_bgManagers`; `Main.screenShield._dialog`; and `ui/background.js` `BackgroundManager`'s
 `changed` signal (emitted after it swaps `backgroundActor`). Missing hook points are logged and
-leave those backgrounds GNOME's (`wrapAfter` returns null).
+leave those backgrounds GNOME's (`hookAfter` returns null).
 
 Verify without a live session of the new release: fetch (do not install) its `gnome-shell` and
 `mutter` packages, unpack them, extract the shell JS with
@@ -93,8 +93,9 @@ One esbuild entry point, two code zones:
 
 - `src/extension.ts` — runtime entry; runs **inside** gnome-shell.
 - `src/lib/` — pure, runtime-agnostic logic (`config`, `mode`, `patch`). Unit-tested. No
-  `gi://` imports. `patch.ts` (`wrapAfter`) wraps a method to run a hook after it and returns
-  its restore.
+  `gi://` imports. `patch.ts`: `wrapAfter` wraps a method to run a hook after it and returns
+  its restore; `hookAfter` is a `wrapAfter` whose `ensure()` wraps again when the method is
+  none of its wrappers.
 - `src/runtime/` — shell-side units (`colorScheme`, `configSource`, `debouncer`,
   `desktopBackgrounds`, `loginSeed`, `overviewBackgrounds`, `texture`,
   `transientBackgrounds`). `texture.ts` decodes a file to a `CoglTexture` via Glycin
@@ -109,9 +110,12 @@ Who paints which background:
   on `showing`/`shown`.
 - Workspace-switch animation and lock screen: `transientBackgrounds` wraps
   `WorkspaceBackground.prototype._createBackground` and `UnlockDialog.prototype._createBackground`
-  (`wrapAfter`). Each new manager is given the desktop manager's current background for its
+  (`hookAfter`). Each new manager is given the desktop manager's current background for its
   monitor, again on its `changed` (it swapped its actor, e.g. on a color-scheme change), and
   after every `desktopBackgrounds.apply()` (`refresh`). It reads no config and decodes nothing.
+  `refresh` also wraps a `_createBackground` again (and logs it) when the method is no longer
+  the extension's wrapper, e.g. another patcher restored a method it saved before the wrapper
+  was installed; a re-wrapped `UnlockDialog` method also tracks the built lock screen.
   A tracked manager is dropped when its current actor is destroyed. `disable()` restores both
   methods and disconnects every handler; backgrounds already set stay until GNOME replaces them.
 
@@ -213,6 +217,12 @@ writers in lockstep, and bump deliberately.
   called directly (no real connector change): GNOME's at 0, 50, 100 ms, ours from 150 ms. While
   locked the lock screen rebuilds its managers on the same signal and mirrors the desktop's
   until that `apply()` (from the code).
+- A `_createBackground` wrapper dropped by another patcher's restore is put back only at the
+  next `refresh` (config, color-scheme or monitor change); lock screens and workspace switches
+  built before that show GNOME's background. A patch over the wrapper also makes `refresh`
+  wrap again (it logs it); the hook then runs once per wrapper in the chain (tracking is
+  idempotent). The shell's own extension disable does not drop it: it disables the extensions
+  enabled later (this one included) first and re-enables them after ("rebase").
 
 ## Runtime verification
 
@@ -249,6 +259,15 @@ Runs on GNOME Shell 51.1 (v3.1.0):
   were 2 while locked and 0 after unlock or after a switch ended; both `_createBackground`
   methods were GNOME's after each `disable()` and wrapped after each `enable()`.
 - Overview open (10x slower) and app grid: per-monitor colours in every frame.
+- Another patcher (a test extension enabled first, `InjectionManager.overrideMethod` on both
+  `_createBackground`s), checked by building a `WorkspaceBackground` and calling
+  `UnlockDialog.prototype._createBackground` per monitor and reading whether each manager is
+  tracked and holds the desktop's background (Fedora 45 container, no lock screen there):
+  its `InjectionManager.clear()` at runtime left both untracked; after the next color-scheme
+  repaint both were tracked again and each re-wrap was logged once. Its extension disabled
+  through the shell instead: tracked throughout (rebase). An `InjectionManager` over the
+  wrapper: tracked, `refresh` wrapped again and logged; `disable()` left the test extension's
+  methods.
 
 Not run: a real login session, a touchpad swipe or keyboard workspace switch (same
 `_prepareWorkspaceSwitch` path), dynamic workspaces, a real hotplug.
