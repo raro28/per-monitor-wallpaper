@@ -14,9 +14,9 @@ animations, and on the lock screen (blurred, as GNOME draws it).
 
 | | Role | Required |
 |---|---|---|
-| GNOME Shell 51 (with Glycin, `gi://Gly`) | hosts the extension (`metadata.json` pins `shell-version` to `51`) | yes |
-| **Mural** >= 2.0.0 | writes the `light`/`dark` config this extension reads. Mural < 2.0.0 writes the legacy flat shape, which is read as both styles | optional (writer) |
-| **user-theme-sync** preferences | embed Mural's editor and write the same `light`/`dark` config | optional (writer) |
+| [GNOME Shell 51](https://gitlab.gnome.org/GNOME/gnome-shell) (with [Glycin](https://gitlab.gnome.org/GNOME/glycin), `gi://Gly`) | hosts the extension (`metadata.json` pins `shell-version` to `51`) | yes |
+| **[Mural](https://github.com/raro28/mural)** >= 2.0.0 | writes the `light`/`dark` config this extension reads. Mural < 2.0.0 writes the legacy flat shape, which is read as both styles | optional (writer) |
+| **[user-theme-sync](https://github.com/raro28/user-theme-sync)** preferences | embed Mural's editor and write the same `light`/`dark` config | optional (writer) |
 | any other tool, or a hand edit | writes the config | optional (writer) |
 
 The extension reads the `light`/`dark` shape from 3.0.0; older versions read only the flat shape.
