@@ -186,3 +186,44 @@ test('hookAfter: restore under a later patch keeps it; ensure() after restore do
   unpatch();
   Base.prototype.make = original;
 });
+
+// Issue #19: a wrapper buried under a foreign patch when Restore ran, then left on top after
+// the foreign patch restores, must not linger forever — it self-ejects on its next call.
+test('wrapAfter: restored wrapper left on top self-ejects on next call (issue #19)', () => {
+  const original = Base.prototype.make;
+  let n = 0;
+  const restore = wrapAfter(Base.prototype, 'make', () => { n++; }, noError)!;
+  const w = Base.prototype.make;                 // our wrapper W
+  const unpatch = inject(Base.prototype, 'make'); // foreign patches over W
+  restore();                                      // we restore: foreign on top -> W buried, inactive
+  assert.notEqual(Base.prototype.make, original);
+  unpatch();                                      // foreign restores -> method is W again (inactive, top)
+  assert.equal(Base.prototype.make, w);           // W lingers until the next call
+  assert.equal(new Base().make(2), 4);            // call it: original runs, W ejects
+  assert.equal(Base.prototype.make, original);    // W gone, GNOME original back
+  assert.equal(n, 0);                             // the hook never ran while inactive
+});
+
+test('wrapAfter: a buried inactive wrapper does not eject while still buried', () => {
+  const original = Base.prototype.make;
+  const restore = wrapAfter(Base.prototype, 'make', () => {}, noError)!;
+  const w = Base.prototype.make;
+  const unpatch = inject(Base.prototype, 'make'); // foreign stays on top
+  restore();                                      // W buried, inactive
+  new Base().make(1);                             // foreign calls through W; W is not top -> stays
+  assert.notEqual(Base.prototype.make, w);        // still the foreign patch on top
+  unpatch();                                      // now W back on top
+  Base.prototype.make = original;                 // cleanup (W would eject on next call)
+});
+
+test('wrapAfter: active wrapper on top never ejects (no regression)', () => {
+  const original = Base.prototype.make;
+  let n = 0;
+  const restore = wrapAfter(Base.prototype, 'make', () => { n++; }, noError)!;
+  const w = Base.prototype.make;
+  new Base().make(1); new Base().make(2);         // active, top: keeps running, stays
+  assert.equal(Base.prototype.make, w);
+  assert.equal(n, 2);
+  restore();
+  assert.equal(Base.prototype.make, original);
+});

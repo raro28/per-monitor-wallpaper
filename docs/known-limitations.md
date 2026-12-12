@@ -23,3 +23,8 @@ known limitation rather than fixed.
   wrap again (it logs it); the hook then runs once per wrapper in the chain (tracking is
   idempotent). The shell's own extension disable does not drop it: it disables the extensions
   enabled later (this one included) first and re-enables them after ("rebase").
+- A foreign patch layered *above* the extension's `_createBackground` wrapper keeps that wrapper
+  referenced in the call chain, so `disable()` cannot remove it while the foreign layer is present
+  (GNOME's `InjectionManager` has the same limit). It is then an inactive pass-through — calls the
+  original, runs no hook. Once the layers above it restore and it is back on top, it removes itself
+  on its next call (`src/lib/patch.ts`; issue #19).
