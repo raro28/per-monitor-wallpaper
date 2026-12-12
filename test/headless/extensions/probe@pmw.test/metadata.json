@@ -1,0 +1,7 @@
+{
+  "uuid": "probe@pmw.test",
+  "name": "pmw test: Eval helper",
+  "description": "Test helper. Sets unsafe_mode and exposes globalThis.__p = { Main, sessionMode } for Eval probes. Does not patch anything. Survives unlock-dialog mode. Not shipped.",
+  "shell-version": ["51"],
+  "session-modes": ["user", "unlock-dialog"]
+}

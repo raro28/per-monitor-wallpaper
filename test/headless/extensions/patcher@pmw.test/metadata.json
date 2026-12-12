@@ -1,0 +1,7 @@
+{
+  "uuid": "patcher@pmw.test",
+  "name": "pmw test: _createBackground patcher",
+  "description": "Test helper. Patches WorkspaceBackground/UnlockDialog _createBackground with InjectionManager before per-monitor-wallpaper, to reproduce issue #18. Sets unsafe_mode and exposes refs on globalThis.__pmw for Eval probes. Not shipped.",
+  "shell-version": ["51"],
+  "session-modes": ["user", "unlock-dialog"]
+}

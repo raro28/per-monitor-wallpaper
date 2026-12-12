@@ -1,0 +1,7 @@
+{
+  "uuid": "useronly@pmw.test",
+  "name": "pmw test: user-only rebase trigger",
+  "description": "Test helper. User-only (no unlock-dialog), so the shell disables it when the session enters unlock-dialog mode; enabled before per-monitor-wallpaper it rebases the extensions above it. Counts enable/disable on globalThis.__u. Not shipped.",
+  "shell-version": ["51"],
+  "session-modes": ["user"]
+}
