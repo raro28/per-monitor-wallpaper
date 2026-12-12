@@ -48,6 +48,14 @@ monitor. Animations slowed with `St.Settings.slow_down_factor`. 0 `JS ERROR` in 
   through the shell instead: tracked throughout (rebase). An `InjectionManager` over the
   wrapper: tracked, `refresh` wrapped again and logged; `disable()` left the test extension's
   methods.
+- Keyboard workspace switch (`Main.wm.actionMoveWorkspace`) and a synthetic touchpad swipe
+  (`WorkspaceAnimationController._switchWorkspaceBegin`), 2 static workspaces: both built the
+  switch animation and the extension tracked its managers during the switch (4), 0 after it
+  ended. Same `_prepareWorkspaceSwitch` path as the wheel-scroll switch above.
+- Rebase on lock: with a `["user"]`-only extension enabled before this one, pushing the
+  `unlock-dialog` session mode disabled the user-only extension and rebased this one — its
+  `transient` and `config` were new instances afterwards, confirming `disable()`→`enable()`
+  ran (so the texture cache is cleared and re-decoded). No real lock screen in headless; the
+  session mode was pushed directly.
 
-Not run: a real login session, a touchpad swipe or keyboard workspace switch (same
-`_prepareWorkspaceSwitch` path), dynamic workspaces, a real hotplug.
+Not run: a real login session, dynamic workspaces, a real hotplug.
