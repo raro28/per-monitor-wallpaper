@@ -8,7 +8,8 @@ where GNOME's `spanned` wallpaper can't tile (mixed-resolution / rotated monitor
 
 The extension is a **reader**. The config is **writer-agnostic**: any tool, or the user by
 hand, can write it — an automated script, or a standalone GUI editor. The JSON schema is the
-interface between writers and the reader — see "Config contract".
+interface between writers and the reader and is load-bearing: any change is breaking across
+writers. Spec and change rules: [docs/config-contract.md](docs/config-contract.md).
 
 Target host: **Fedora 45, GNOME Shell 51**. `metadata.json` pins `shell-version`
 to `51`. (GNOME 51 removed `Meta.Background.set_file()`; backgrounds are built from a
@@ -60,37 +61,15 @@ release. Keep all four green before claiming done.
 (`--copy` to copy, `--uninstall` to remove). On Wayland a newly-installed extension requires
 **one logout/login** before it loads; after that, config changes are live.
 
-## Config contract (load-bearing — do not break)
-
-`~/.config/per-monitor-wallpaper/config.json`:
-
-```json
-{ "light": { "default": "/day.jpg",   "monitors": { "DP-1": { "file": "/l.jpg", "mode": "zoom" } } },
-  "dark":  { "default": "/night.jpg", "monitors": { "DP-1": { "file": "/l-dark.jpg" } } } }
-```
-
-- One block per color mode. Active mode from `org.gnome.desktop.interface color-scheme`
-  (`prefer-dark` → `dark`, else `light`).
-- Each block: `default` (path or `{file, mode}`) and `monitors`, keyed by **mutter connector
-  names** (`DP-1`, `HDMI-1`, `eDP-1`).
-- `mode`: `zoom` (cover/crop, default), `fill` (stretch), `fit` (letterbox), `center`.
-- Resolution per monitor, active mode M, other mode O: `M.monitors[c]` → `M.default` →
-  `O.monitors[c]` → `O.default` → unset (current background left unchanged).
-
-This schema is consumed by the extension and written by external tools. A schema change is a
-breaking change across writers — treat it as one: update README, `src/lib/config`, and the
-writers in lockstep, and bump deliberately. Full spec (legacy flat shape, `toV2`/
-`setMonitorEntry`, writer matrix, login seed, tolerant parsing, copy-verbatim lib files):
-[docs/config-contract.md](docs/config-contract.md).
-
 ## Document hygiene
 
 Docs (this file, README, the `docs/` reference files, design notes) hold **current truth or
 explicitly-marked WIP only** — never "we said X, now Y" deliberation history. When something
 changes, rewrite in place.
 
-Specs and plans under `docs/superpowers/` **are committed** in this repo (they are version-
-controlled deliverables here, unlike some sibling projects). Keep them current with reality.
+Specs and plans under `docs/superpowers/` are committed. Once executed they are historical,
+read-only records: do not edit them to match later changes. Current truth lives in this file,
+README and the `docs/` reference files.
 
 ## Working conventions
 
@@ -99,9 +78,10 @@ controlled deliverables here, unlike some sibling projects). Keep them current w
 - **No embedded scripts:** do not embed one language inside another via heredocs or inline
   strings. Extract logic to a named file and invoke it. Single-line invocations are fine.
 - **Propagate fixes:** when fixing a defect, grep the tree for the same pattern. Local
-  correctness is not global correctness — and a fix in `lib/` may need mirroring in a writer.
+  correctness is not global correctness.
 - **Style:** terse and factual in code, comments, and commits. Match the surrounding file's
   brevity and idiom. Keep edits minimal.
+- **Writers:** a fix in `src/lib/` may need mirroring in a writer (Mural, user-theme-sync).
 
 ## Environment
 
@@ -111,11 +91,13 @@ applyable diff, exact `ls`/`find` results), run it via `rtk proxy <cmd>`.
 ## Git
 
 - Commit or push only when explicitly asked.
-- Default branch `main`; feature work on `feat/*` branches. Commits use Conventional Commits
-  with a scope: `feat(runtime):`, `fix(runtime):`, `build:`, `release(vX.Y.Z):`.
+- Default branch `main`; work on `feat/*`, `fix/*`, `docs/*` or `release/*` branches.
+- Conventional Commits, scoped where one applies: `feat(runtime):`, `fix(lib):`, `docs:`,
+  `build:`, `release(vX.Y.Z):`.
 - `main` is protected: merges need the `build` check green (no bypass) and one non-self
   approval (admins may bypass the review only). Push changes through a PR, including
-  `release(vX.Y.Z)` version bumps; tag `v*` on `main` after merge to ship a release.
+  `release(vX.Y.Z)` version bumps.
+- Tag `v*` on `main` after merge to ship a release (`.github/workflows/release.yml`).
 - Post-merge cleanup only for branches you created or were asked to merge: prove merged-ness
   (branch tip is an ancestor of `main`), then delete with `git branch -d` (safe), never `-D`.
 
