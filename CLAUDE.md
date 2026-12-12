@@ -81,7 +81,8 @@ hand. Current truth lives in this file, README and the `docs/` reference files.
   correctness is not global correctness.
 - **Style:** terse and factual in code, comments, and commits. Match the surrounding file's
   brevity and idiom. Keep edits minimal.
-- **Writers:** a fix in `src/lib/` may need mirroring in a writer (Mural, user-theme-sync).
+- **Writers:** a fix in `src/lib/` may need mirroring in a writer ([Mural](https://github.com/raro28/mural),
+  [user-theme-sync](https://github.com/raro28/user-theme-sync)).
 
 ## Environment
 

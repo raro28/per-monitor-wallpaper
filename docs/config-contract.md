@@ -28,10 +28,10 @@ deliberately.
   copied into both blocks; v2 input drops top-level `default`/`monitors`, and a non-object
   block becomes `{}`. `setMonitorEntry(cfg, mode, connector, file, fitMode)` returns
   `toV2(cfg)` with that one entry set.
-- Writers: Mural >= 2.0.0 and user-theme-sync's preferences (which embed Mural's editor)
-  write v2. Mural < 2.0.0 writes the flat shape (on a v2 file it adds a top-level `monitors`,
-  which is ignored). Adding a `light`/`dark` block by hand to a flat file makes its flat keys
-  dead; move them under `light`.
+- Writers: [Mural](https://github.com/raro28/mural) >= 2.0.0 and
+  [user-theme-sync](https://github.com/raro28/user-theme-sync)'s preferences (which embed Mural's editor) write v2.
+  Mural < 2.0.0 writes the flat shape (on a v2 file it adds a top-level `monitors`, which is ignored). Adding a
+  `light`/`dark` block by hand to a flat file makes its flat keys dead; move them under `light`.
 - Parsing is tolerant: invalid JSON, a non-object block, `monitors` or entry reads as unset.
 - The login seed writes gsettings `picture-uri` from the light default and
   `picture-uri-dark` from the dark default (each resolved as for a monitor absent from the

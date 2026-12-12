@@ -15,8 +15,8 @@ animations, and on the lock screen (blurred, as GNOME draws it).
 | | Role | Required |
 |---|---|---|
 | [GNOME Shell 51](https://gitlab.gnome.org/GNOME/gnome-shell) (with [Glycin](https://gitlab.gnome.org/GNOME/glycin), `gi://Gly`) | hosts the extension (`metadata.json` pins `shell-version` to `51`) | yes |
-| **[Mural](https://github.com/raro28/mural)** >= 2.0.0 | writes the `light`/`dark` config this extension reads. Mural < 2.0.0 writes the legacy flat shape, which is read as both styles | optional (writer) |
-| **[user-theme-sync](https://github.com/raro28/user-theme-sync)** preferences | embed Mural's editor and write the same `light`/`dark` config | optional (writer) |
+| **[Mural](https://github.com/raro28/mural)** >= 2.0.0 | writes the `light`/`dark` config this extension reads. [Mural](https://github.com/raro28/mural) < 2.0.0 writes the legacy flat shape, which is read as both styles | optional (writer) |
+| **[user-theme-sync](https://github.com/raro28/user-theme-sync)** preferences | embed [Mural](https://github.com/raro28/mural)'s editor and write the same `light`/`dark` config | optional (writer) |
 | any other tool, or a hand edit | writes the config | optional (writer) |
 
 ## Install
@@ -58,10 +58,10 @@ that, changes are live.
 - Keys under `monitors` are mutter connector names (e.g. `DP-1`, `HDMI-1`, `eDP-1`).
 - `mode` controls scaling: `zoom` (cover/crop, default), `fill` (stretch), `fit` (letterbox), `center` (native resolution, centered).
 
-Resolution order, the legacy flat shape and writer compatibility (including Mural < 2.0.0):
-[docs/config-contract.md](docs/config-contract.md).
+Resolution order, the legacy flat shape and writer compatibility (including
+[Mural](https://github.com/raro28/mural) < 2.0.0): [docs/config-contract.md](docs/config-contract.md).
 
-Use the **Mural** app to pick a wallpaper and fit-mode per monitor on a to-scale
+Use the **[Mural](https://github.com/raro28/mural)** app to pick a wallpaper and fit-mode per monitor on a to-scale
 arrangement.
 
 Any tool can write this file automatically; you can also edit it by hand.
