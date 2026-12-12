@@ -6,7 +6,8 @@ the runs performed so far. "Verified" means reproduced here, not "the build pass
 
 ## Headless method
 
-Scripts are scratch, not in the repo. `env -i` with `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`,
+Runnable scripts and the test helper extensions are in [`test/headless/`](../test/headless/)
+(see its README). The method: `env -i` with `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`,
 `XDG_CACHE_HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR` set to throwaway dirs (`XDG_RUNTIME_DIR`
 short: the Wayland socket path is limited to 108 bytes), then
 `dbus-run-session -- gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800
