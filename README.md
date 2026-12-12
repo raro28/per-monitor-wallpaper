@@ -21,6 +21,18 @@ animations, and on the lock screen (blurred, as GNOME draws it).
 
 ## Install
 
+From [COPR](https://copr.fedorainfracloud.org/coprs/raro28/wdm/) (Fedora 45 x86_64):
+
+```bash
+sudo dnf copr enable raro28/wdm
+sudo dnf install gnome-shell-extension-per-monitor-wallpaper
+```
+
+The package does not enable the extension. On Wayland, log out and back in once, then run
+`gnome-extensions enable per-monitor-wallpaper@ekthor`.
+
+From source:
+
 ```bash
 ./install.sh            # build dist/ then symlink it into the extensions dir + enable
 ./install.sh --copy     # copy instead of symlink
