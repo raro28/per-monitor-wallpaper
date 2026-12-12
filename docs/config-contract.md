@@ -22,7 +22,8 @@ deliberately.
   color-scheme repaint.
 - No version field: the shape is v2 when a `light` or `dark` key is present. The legacy
   flat shape (`{ "default", "monitors" }`) is still read and serves both modes. Once a
-  `light` or `dark` key exists, top-level `default`/`monitors` are ignored.
+  `light` or `dark` key exists, top-level `default`/`monitors` are ignored. The extension
+  reads the `light`/`dark` shape from 3.0.0; older versions read only the flat shape.
 - `toV2` in `src/lib/config` always returns v2 that resolves as its input: legacy input is
   copied into both blocks; v2 input drops top-level `default`/`monitors`, and a non-object
   block becomes `{}`. `setMonitorEntry(cfg, mode, connector, file, fitMode)` returns
