@@ -52,6 +52,9 @@ that, changes are live.
 }
 ```
 
+- `light` is painted under the light style, `dark` under the dark style
+  (`org.gnome.desktop.interface color-scheme` = `prefer-dark`). Switching style repaints
+  every monitor.
 - Keys under `monitors` are mutter connector names (e.g. `DP-1`, `HDMI-1`, `eDP-1`).
 - `mode` controls scaling: `zoom` (cover/crop, default), `fill` (stretch), `fit` (letterbox), `center` (native resolution, centered).
 
