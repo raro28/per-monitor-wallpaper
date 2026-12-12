@@ -77,3 +77,7 @@ Use the **[Mural](https://github.com/raro28/mural)** app to pick a wallpaper and
 arrangement.
 
 Any tool can write this file automatically; you can also edit it by hand.
+
+## License
+
+[GPL-3.0-or-later](LICENSE)
