@@ -3,7 +3,7 @@
 `~/.config/per-monitor-wallpaper/config.json` is the interface between the extension (reader)
 and external writers. A schema change is a breaking change across writers — treat it as one:
 update [README](../README.md), `src/lib/config`, and the writers in lockstep, and bump
-deliberately. CLAUDE.md carries the summary; this file is the full spec.
+deliberately.
 
 ```json
 { "light": { "default": "/day.jpg",   "monitors": { "DP-1": { "file": "/l.jpg", "mode": "zoom" } } },
