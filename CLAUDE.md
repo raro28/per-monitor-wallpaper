@@ -8,11 +8,11 @@ where GNOME's `spanned` wallpaper can't tile (mixed-resolution / rotated monitor
 
 The extension is a **reader**. The config is **writer-agnostic**: any tool, or the user by
 hand, can write it — an automated script, or a standalone GUI editor. The JSON schema is the
-interface between writers and the reader and is load-bearing: any change is breaking across
-writers. Spec and change rules: [docs/config-contract.md](docs/config-contract.md).
+interface between writers and the reader and is load-bearing; spec and change rules:
+[docs/config-contract.md](docs/config-contract.md).
 
-Target host: **Fedora 45, GNOME Shell 51**. `metadata.json` pins `shell-version`
-to `51`. (GNOME 51 removed `Meta.Background.set_file()`; backgrounds are built from a
+Target host: **Fedora 45, GNOME Shell 51** (re-derive: `rpm -E %fedora`, `rpm -q gnome-shell`).
+`metadata.json` pins `shell-version` to `51`. (GNOME 51 removed `Meta.Background.set_file()`; backgrounds are built from a
 Glycin-decoded `CoglTexture` via `set_texture()` — see `src/runtime/texture.ts`.)
 
 Code layout, who-paints-what and session modes: [docs/architecture.md](docs/architecture.md).
@@ -91,7 +91,7 @@ applyable diff, exact `ls`/`find` results), run it via `rtk proxy <cmd>`.
 ## Git
 
 - Commit or push only when explicitly asked.
-- Default branch `main`; work on `feat/*`, `fix/*`, `docs/*` or `release/*` branches.
+- Default branch `main`; work on `feat/*`, `fix/*`, `docs/*`, `test/*` or `release/*` branches.
 - Conventional Commits, scoped where one applies: `feat(runtime):`, `fix(lib):`, `docs:`,
   `build:`, `release(vX.Y.Z):`.
 - `main` is protected: merges need the `build` check green (no bypass) and one non-self
